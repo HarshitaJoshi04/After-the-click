@@ -4,7 +4,7 @@ const entries = [
   ['Amber Wings', 'WILDLIFE', 'A small wing catches a pool of golden light against the garden’s deep shade.', '1 / 1'],
   ['The Forest Keeps Its Light', 'NATURE', 'Sunlight threads through a dense canopy and disappears into the undergrowth.', '809 / 1439'],
   ['After the Rain', 'NATURE', 'Water gathers on a leaf, holding the surrounding greens in miniature.', '1600 / 1266'],
-  ['Moon Over the City', 'NIGHT', 'A bright moon hangs above the dark outline of the city at night.', '1 / 1'],
+  ['Sunlit Drift', 'NATURE', 'Sun rays break through a bank of clouds, setting their edges alight.', '1 / 1'],
   ['Soft Focus', 'ANIMAL PORTRAIT', 'In a quiet room, a pair of watchful eyes finds the camera.', '874 / 548'],
   ['By the Water', 'WILDLIFE', 'White birds drift together across a calm stretch of water.', '1 / 1'],
   ['Winged Visitor', 'WILDLIFE', 'A pale butterfly rests for a moment on a broad green leaf.', '1 / 1'],
