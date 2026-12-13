@@ -294,12 +294,27 @@ body { background: #030a12; overflow-x: clip; }
   .caustics::after { display: none; }
 }
 
+/* Promote prints only while the reveal is running. */
+.photo-fan.is-revealing .photo-card { will-change: transform, opacity; }
+
 /* Phones: keep the colour and static caustic texture but stop compositing the large
    animated SVG webs while scrolling. */
 @media (max-width: 760px) {
   .caustics::before { animation: none; }
   .portfolio::before { display: none; }
   .portfolio::after { animation: none; }
+
+  /* The reveal moves fifteen prints at once: one cheap shadow instead of three
+     blurred layers, and a shorter camera resize keeps the click responsive. */
+  .photo-fan .photo-card { box-shadow: 0 4px 10px -4px rgb(0 8 20 / 65%); }
+  .camera-stage { transition-duration: 420ms; }
+
+  /* Skip re-rasterising the large camera image with a brightness filter while the
+     recoil animation is running. */
+  .camera-experience.is-capturing .camera-image {
+    filter: brightness(1.08) contrast(1.08);
+    transition-duration: 0ms;
+  }
 }
 
 /* The intro is one viewport tall: once it scrolls away, freeze its water layers. */

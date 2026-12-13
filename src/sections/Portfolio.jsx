@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { photos } from '../data/photos.js'
 import { about, contact, services, site } from '../data/portfolio.js'
 import { soundManager } from '../animations/soundManager.js'
@@ -31,7 +31,7 @@ function useReveal(ref) {
   }, [ref])
 }
 
-export function Portfolio({ soundEnabled }) {
+export const Portfolio = memo(function Portfolio({ soundEnabled }) {
   const rootRef = useRef(null)
   const tileRefs = useRef({})
   const [category, setCategory] = useState('ALL')
@@ -191,4 +191,4 @@ export function Portfolio({ soundEnabled }) {
       )}
     </div>
   )
-}
+})

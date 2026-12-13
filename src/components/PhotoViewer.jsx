@@ -19,6 +19,10 @@ function ratioValue(aspectRatio) {
   return width > 0 && height > 0 ? Number((width / height).toFixed(4)) : 0.8
 }
 
+function prefersCompactMotion() {
+  return window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
+}
+
 // The transition image animates its real box (left/top/width/height) rather than a
 // scale, so object-fit: cover never stretches the photograph between the cropped
 // card and the uncropped viewer.
@@ -115,6 +119,16 @@ export function PhotoViewer({
       gsap.set(detailsRef.current, { autoAlpha: 1, y: 0 })
       gsap.set(controls, { opacity: 1 })
       setTransitioning(false)
+    } else if (prefersCompactMotion()) {
+      // Phones: fade the photograph into its final slot instead of animating
+      // left/top/width/height, which would re-lay-out a large image every frame.
+      setImageRect(image, transformBetween(from, to), { autoAlpha: 0 })
+      const timeline = gsap.timeline({ onComplete: () => setTransitioning(false) })
+      timelineRef.current = timeline
+      timeline.to(scrimRef.current, { autoAlpha: 1, duration: 0.35, ease: 'power1.out' }, 0)
+        .to(image, { autoAlpha: 1, duration: 0.35, ease: 'power1.out' }, 0)
+        .to(detailsRef.current, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.08)
+        .set(controls, { opacity: 1 }, 0)
     } else {
       const timeline = gsap.timeline({
         onComplete: () => setTransitioning(false),
@@ -150,16 +164,18 @@ export function PhotoViewer({
     }
 
     const image = imageRef.current
-    setImageRect(image, currentRect, { autoAlpha: 0, scaleX: 0.98, scaleY: 0.98 })
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (reducedMotion) {
-      gsap.set(image, { ...transformBetween(currentRect, nextRect), autoAlpha: 1 })
+    if (reducedMotion || prefersCompactMotion()) {
+      // Snap the new photograph into the slot on phones; no layout tween.
+      setImageRect(image, nextRect, { autoAlpha: 1 })
       gsap.set(detailsRef.current, { autoAlpha: 1, y: 0 })
       setTransitioning(false)
       onActiveChange(viewIndex)
       return undefined
     }
+
+    setImageRect(image, currentRect, { autoAlpha: 0, scaleX: 0.98, scaleY: 0.98 })
 
     gsap.set(detailsRef.current, { autoAlpha: 0, y: 5 })
     const timeline = gsap.timeline({
@@ -192,6 +208,15 @@ export function PhotoViewer({
       return
     }
 
+    if (prefersCompactMotion()) {
+      // Phones: quick fade instead of flying the photograph back into the print.
+      const timeline = gsap.timeline({ onComplete: () => onClose(activeIndex) })
+      timelineRef.current = timeline
+      timeline.to([scrimRef.current, imageRef.current, detailsRef.current], { autoAlpha: 0, duration: 0.22, ease: 'power1.in' }, 0)
+        .to([closeRef.current, navigationRef.current], { opacity: 0, duration: 0.15, ease: 'power1.in' }, 0)
+      return
+    }
+
     setImageRect(imageRef.current, current, { autoAlpha: 1 })
     const timeline = gsap.timeline({ onComplete: () => onClose(activeIndex) })
     timelineRef.current = timeline
@@ -207,7 +232,7 @@ export function PhotoViewer({
     setTransitioning(true)
     if (soundEnabled) soundManager.play('photoSelect')
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || prefersCompactMotion()) {
       viewIndexRef.current = nextIndex
       setViewIndex(nextIndex)
       return

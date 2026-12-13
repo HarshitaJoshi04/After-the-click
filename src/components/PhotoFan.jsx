@@ -17,8 +17,8 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
   const selectionLockRef = useRef(false)
   const [selection, setSelection] = useState(null)
 
-  // Warm the lightweight fan thumbnails while the intro is idle so the reveal never
-  // shows blank cards — without decoding fifteen full-size photographs up front.
+  // Warm the lightweight fan thumbnails as soon as the intro paints so the reveal
+  // never has to decode fifteen images mid-animation.
   useEffect(() => {
     const decode = () => {
       photos.forEach((photo) => {
@@ -29,20 +29,22 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
     }
 
     if (typeof window.requestIdleCallback === 'function') {
-      const handle = window.requestIdleCallback(decode, { timeout: 1500 })
+      const handle = window.requestIdleCallback(decode, { timeout: 700 })
       return () => window.cancelIdleCallback(handle)
     }
 
-    const timeout = window.setTimeout(decode, 200)
+    const timeout = window.setTimeout(decode, 120)
     return () => window.clearTimeout(timeout)
   }, [])
 
   useLayoutEffect(() => {
     if (!isOpen || !fanRef.current) return undefined
 
-    const stage = fanRef.current.parentElement
-    const cards = [...fanRef.current.querySelectorAll('[data-photo-card]')]
+    const fan = fanRef.current
+    const stage = fan.parentElement
+    const cards = [...fan.querySelectorAll('[data-photo-card]')]
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
     let timeline
     let revealing = false
     let resizePending = false
@@ -69,14 +71,13 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
         return
       }
 
-      // The umbrella opens from behind the camera: the centre prints lead and the
-      // ends follow, each settling on a long ease-out with no overshoot. Opacity is
-      // a shorter, separate tween so a print is solid well before it lands.
       timeline?.kill()
       revealing = true
+      fan.classList.add('is-revealing')
       timeline = gsap.timeline({
         onComplete: () => {
           revealing = false
+          fan.classList.remove('is-revealing')
           // A resize during the reveal was deferred; apply it now.
           if (resizePending) {
             resizePending = false
@@ -84,11 +85,38 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
           }
         },
       })
-            cards.forEach((card, index) => {
+
+      if (compact) {
+        // Phones and touch devices: one short transform/opacity tween per print,
+        // starting at its final spot instead of travelling across the screen.
+        cards.forEach((card, index) => {
+          const { x, y, rotation, autoAlpha } = positionTweens[index]
+          const direction = index % 2 === 0 ? 1 : -1
+          timeline.fromTo(
+            card,
+            {
+              x,
+              y: y + 16,
+              xPercent: -50,
+              yPercent: -50,
+              rotation: rotation + direction * 2,
+              scale: 0.72,
+              autoAlpha: 0,
+              transformOrigin: '50% 50%',
+            },
+            { x, y, xPercent: -50, yPercent: -50, rotation, scale: 1, autoAlpha, duration: 0.55, ease: 'power2.out' },
+            index * 0.018,
+          )
+        })
+        return
+      }
+
+      // Desktop: the umbrella opens from behind the camera — the centre prints lead
+      // and the ends follow, each settling on a long ease-out with no overshoot.
+      cards.forEach((card, index) => {
         const { autoAlpha, ...placement } = positionTweens[index]
         const start = ((index * 7) % cards.length) * 0.05
         const { x, y, rotation } = placement
-        // Each print slides out from behind the camera, turning as it travels, then settles.
         timeline.fromTo(
           card,
           { x: 0, y: height * 0.37, xPercent: -50, yPercent: -50, rotation: -rotation * 1.6, scale: 0.28, transformOrigin: '50% 50%' },
@@ -100,7 +128,7 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
       })
     }
 
-    const context = gsap.context(() => setFinalPositions(true), fanRef)
+    const context = gsap.context(() => setFinalPositions(true), fan)
     const observer = new ResizeObserver(() => {
       // Observers report once on observe(). Placing cards while the reveal is running
       // would flash them at their final spots before their tween starts, so defer.
@@ -115,6 +143,7 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
     return () => {
       observer.disconnect()
       timeline?.kill()
+      fan.classList.remove('is-revealing')
       context.revert()
     }
   }, [isOpen])

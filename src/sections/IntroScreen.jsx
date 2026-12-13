@@ -68,10 +68,11 @@ export function IntroScreen() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     flashTimer.current = window.setTimeout(() => setFlashVisible(false), reducedMotion ? 90 : 470)
     window.clearTimeout(galleryTimer.current)
+    const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
     galleryTimer.current = window.setTimeout(() => {
       setGalleryOpen(true)
       if (soundEnabled) soundManager.play('galleryReveal')
-    }, reducedMotion ? 0 : 190)
+    }, reducedMotion ? 0 : compact ? 120 : 190)
   }
 
   return (

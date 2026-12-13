@@ -57,6 +57,12 @@ function setMasterLevel() {
   masterGain.gain.setTargetAtTime(soundEnabled ? masterVolume : 0, now, 0.035)
 }
 
+function prepareSounds() {
+  const context = getAudioContext()
+  if (!context) return
+  Object.keys(soundAssets).forEach((name) => { void loadBuffer(name, context) })
+}
+
 function loadBuffer(name, context) {
   if (decodedBuffers.has(name)) return decodedBuffers.get(name)
 
@@ -185,7 +191,11 @@ export const soundManager = {
   setPreference(enabled) {
     soundEnabled = Boolean(enabled)
     setMasterLevel()
-    if (!soundEnabled) {
+    if (soundEnabled) {
+      // Decode the bank while the intro plays; the context stays suspended until a
+      // gesture, but the buffers are ready by the first shutter.
+      prepareSounds()
+    } else {
       stopEffects()
       stopAmbient()
     }
@@ -198,7 +208,7 @@ export const soundManager = {
     if (!context) return
 
     if (context.state === 'suspended') void context.resume().catch(() => {})
-    Object.keys(soundAssets).forEach((name) => { void loadBuffer(name, context) })
+    prepareSounds()
     void startAmbient(context)
   },
 

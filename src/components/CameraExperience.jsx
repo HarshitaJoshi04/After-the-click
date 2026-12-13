@@ -20,8 +20,10 @@ export function CameraExperience({ soundEnabled, onShutter }) {
       soundManager.play('mechanical')
       soundManager.play('shutter')
     }
-    if (cameraRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // the body dips as the button goes down, then springs back
+    if (cameraRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      && !window.matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
+      // The body dips as the button goes down, then springs back. On touch screens the
+      // CSS recoil alone carries the effect, so skip the extra GSAP transform.
       gsap.fromTo(cameraRef.current, { scale: 1 }, { scale: 0.972, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1, overwrite: 'auto' })
     }
     onShutter()
