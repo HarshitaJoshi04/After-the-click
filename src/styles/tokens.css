@@ -1,0 +1,45 @@
+@theme {
+  --color-ink: #111111;
+  --color-panel: #191919;
+  --color-paper: #f3f0e9;
+  --color-muted: #99948c;
+  --color-champagne: #8fd3dd;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Space Grotesk", Arial, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --color-background: #111111;
+  --color-secondary: #191919;
+  --color-text: #f3f0e9;
+  --color-muted-text: #99948c;
+  --color-accent: #8fd3dd;
+  --font-instrument: "Instrument Serif", Georgia, serif;
+  --font-space-grotesk: "Space Grotesk", Arial, sans-serif;
+
+  /* Palette — warm ivory on charcoal, champagne reserved for emphasis */
+  --ivory: #f3f0e9;
+  --ivory-soft: #bab5ab;
+  --stone: #9a958d;
+  --stone-dim: #86827b;
+  --champagne: #8fd3dd;
+  --champagne-line: rgb(143 211 221 / 46%);
+  --hairline: rgb(243 240 233 / 14%);
+  --hairline-strong: rgb(243 240 233 / 26%);
+
+  /* Type scale — micro labels never drop below 10px */
+  --label-size: clamp(0.625rem, 0.6rem + 0.1vw, 0.6875rem);
+  --label-tracking: 0.22em;
+
+  /* Layout rhythm — one gutter shared by header, stage, footer and viewer controls */
+  --gutter: clamp(22px, 5.7vw, 92px);
+  --edge-top: 26px;
+  --edge-bottom: 20px;
+
+  /* Motion — short, transform/opacity only */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-camera: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --t-fast: 180ms;
+  --t-base: 280ms;
+}

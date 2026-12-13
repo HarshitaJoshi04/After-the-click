@@ -1,0 +1,14 @@
+:root {
+  --color-background: #060d17;
+  --ivory: #f1ede3;
+  --ivory-soft: #b9c3cb;
+  --stone: #8fa3b3;
+  --stone-dim: #7f93a3;
+  --champagne: #8fd3dd;
+  --champagne-line: rgb(143 211 221 / 46%);
+  --hairline: rgb(190 225 240 / 14%);
+  --hairline-strong: rgb(190 225 240 / 28%);
+  --abyss: #081523;
+  --deep: #0c2236;
+  --aqua: #8fd3dd;
+}
