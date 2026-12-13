@@ -1,4 +1,4 @@
-import ambientUrl from '../assets/audio/ambient-loop.wav'
+import ambientUrl from '../assets/audio/ambient-loop.mp3'
 import galleryRevealUrl from '../assets/audio/gallery-reveal.wav'
 import mechanicalUrl from '../assets/audio/mechanical.wav'
 import photoCloseUrl from '../assets/audio/photo-close.wav'

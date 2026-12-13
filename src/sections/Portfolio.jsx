@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { photos } from '../data/photos.js'
 import { about, contact, services, site } from '../data/portfolio.js'
 import { soundManager } from '../animations/soundManager.js'
+import { preloadImage } from '../utils/preloadImage.js'
 import { PhotoViewer } from '../components/PhotoViewer.jsx'
 
 const links = [['gallery', 'Gallery'], ['about', 'About'], ['services', 'Services'], ['contact', 'Contact']]
@@ -40,6 +41,19 @@ export function Portfolio({ soundEnabled }) {
     [category],
   )
   useReveal(rootRef)
+
+  // The portfolio is mounted below the intro from the start, so keep its full-screen
+  // caustic and light-shaft layers paused until the section is actually on screen.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || !('IntersectionObserver' in window)) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => root.classList.toggle('is-in-view', entry.isIntersecting),
+      { threshold: 0 },
+    )
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
 
   const getOrigin = useCallback((index) => tileRefs.current[visible[index]?.id]?.querySelector('img') ?? null, [visible])
 
@@ -90,10 +104,19 @@ export function Portfolio({ soundEnabled }) {
                 className="pf-tile"
                 ref={(element) => { tileRefs.current[photo.id] = element }}
                 onClick={() => open(index)}
+                onPointerEnter={() => preloadImage(photo.image)}
+                onFocus={() => preloadImage(photo.image)}
                 aria-haspopup="dialog"
                 aria-label={`View ${photo.title}, ${photo.category}`}
               >
-                <img src={photo.image} alt={photo.alt} loading="lazy" decoding="async" />
+                <img
+                  src={photo.gridImage}
+                  srcSet={`${photo.gridImage} 640w, ${photo.image} ${photo.fullWidth}w`}
+                  sizes="(max-width: 520px) 100vw, (max-width: 780px) 50vw, (max-width: 1100px) 33vw, 25vw"
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="pf-tile__meta">
                   <span>{titleCase(photo.category)}</span>
                   <strong>{photo.title}</strong>
@@ -106,7 +129,14 @@ export function Portfolio({ soundEnabled }) {
 
       <section className="pf-section pf-about" id="about" aria-labelledby="about-title">
         <div className="pf-about__photo" data-reveal>
-          <img src="/images/photos/harshita-04.webp" alt="" loading="lazy" decoding="async" />
+          <img
+            src="/images/photos/harshita-04-grid.webp"
+            srcSet="/images/photos/harshita-04-grid.webp 640w, /images/photos/harshita-04.webp 720w"
+            sizes="(max-width: 760px) 100vw, 420px"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div className="pf-about__text" data-reveal>
           <p className="eyebrow">ABOUT</p>

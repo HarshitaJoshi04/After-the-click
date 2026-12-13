@@ -30,6 +30,19 @@ export function IntroScreen() {
     window.clearTimeout(galleryTimer.current)
   }, [])
 
+  // Stop the water layers once the intro is scrolled away; they would otherwise keep
+  // compositing full-screen gradients behind the portfolio for the whole visit.
+  useEffect(() => {
+    const shell = introRef.current
+    if (!shell || !('IntersectionObserver' in window)) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => shell.classList.toggle('is-offscreen', !entry.isIntersecting),
+      { threshold: 0 },
+    )
+    observer.observe(shell)
+    return () => observer.disconnect()
+  }, [introRef])
+
   useEffect(() => {
     soundManager.setPreference(soundEnabled)
   }, [soundEnabled])

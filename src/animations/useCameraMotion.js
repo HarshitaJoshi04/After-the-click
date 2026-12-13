@@ -6,7 +6,11 @@ export function useCameraMotion() {
   const motionRef = useRef(null)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !cameraRef.current) {
+    if (
+      !cameraRef.current ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
       return undefined
     }
 

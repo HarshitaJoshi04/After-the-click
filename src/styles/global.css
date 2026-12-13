@@ -448,7 +448,6 @@ a:focus-visible {
     scale 420ms var(--ease-out);
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
-  will-change: transform;
 }
 
 /* Depth falloff: prints toward the ends of the arch sit a little deeper in shadow

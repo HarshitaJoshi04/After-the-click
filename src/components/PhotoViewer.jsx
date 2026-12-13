@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import gsap from 'gsap'
 import { soundManager } from '../animations/soundManager.js'
+import { preloadImage } from '../utils/preloadImage.js'
 
 function rectOf(element) {
   if (!element) return null
@@ -67,6 +68,13 @@ export function PhotoViewer({
   const [viewIndex, setViewIndex] = useState(number - 1)
   const [opening] = useState(() => ({ photo, originElement }))
   const viewPhoto = photos[viewIndex]
+
+  // Warm the neighbouring photographs so arrow navigation never waits on a fetch.
+  useEffect(() => {
+    if (photos.length < 2) return
+    preloadImage(photos[(viewIndex + 1) % photos.length].image)
+    preloadImage(photos[(viewIndex - 1 + photos.length) % photos.length].image)
+  }, [viewIndex, photos])
 
   const setTransitioning = useCallback((active) => {
     transitioningRef.current = active
@@ -272,7 +280,7 @@ export function PhotoViewer({
       </nav>
       <div className="photo-viewer__layout">
         <div className="photo-viewer__image-slot" ref={slotRef} style={{ aspectRatio: viewPhoto.fullRatio, '--ar': ratioValue(viewPhoto.fullRatio) }}>
-          <img className="photo-viewer__placeholder" src={viewPhoto.image} alt="" />
+          <img className="photo-viewer__placeholder" src={viewPhoto.image} alt="" fetchPriority="low" decoding="async" />
         </div>
         <div className="photo-viewer__details" ref={detailsRef}>
           <p className="photo-viewer__index">{String(viewIndex + 1).padStart(2, '0')} <span>/</span> {String(total).padStart(2, '0')}</p>
@@ -282,7 +290,7 @@ export function PhotoViewer({
           <span className="photo-viewer__credit">{viewPhoto.year ? `${viewPhoto.year} · ` : ''}A MOMENT, HELD</span>
         </div>
       </div>
-      <img className="photo-viewer__transition-image" ref={imageRef} src={viewPhoto.image} alt={viewPhoto.alt} />
+      <img className="photo-viewer__transition-image" ref={imageRef} src={viewPhoto.image} alt={viewPhoto.alt} fetchPriority="high" decoding="async" />
     </div>,
     document.body,
   )

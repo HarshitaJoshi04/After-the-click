@@ -40,7 +40,11 @@ export function CameraExperience({ soundEnabled, onShutter }) {
       <div className="camera-visual" ref={cameraRef}>
         <img
           className="camera-image"
-          src="/images/camera-studio.webp"
+          src="/images/camera-studio-1280.webp"
+          srcSet="/images/camera-studio-900.webp 900w, /images/camera-studio-1280.webp 1280w"
+          sizes="(max-width: 760px) 72vw, (max-width: 1200px) 51vw, 870px"
+          width="1280"
+          height="853"
           alt="A professional black DSLR camera with a large glass lens"
           draggable="false"
           fetchPriority="high"

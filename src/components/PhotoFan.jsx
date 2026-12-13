@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 
 import gsap from 'gsap'
 import { photos } from '../data/photos.js'
 import { soundManager } from '../animations/soundManager.js'
+import { preloadImage } from '../utils/preloadImage.js'
 import { PhotoViewer } from './PhotoViewer.jsx'
 
 function getLayout(width) {
@@ -16,13 +17,24 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
   const selectionLockRef = useRef(false)
   const [selection, setSelection] = useState(null)
 
-  // Decode every print up front so none arrives as a blank card during the reveal.
+  // Warm the lightweight fan thumbnails while the intro is idle so the reveal never
+  // shows blank cards — without decoding fifteen full-size photographs up front.
   useEffect(() => {
-    photos.forEach((photo) => {
-      const image = new Image()
-      image.src = photo.image
-      image.decode?.().catch(() => {})
-    })
+    const decode = () => {
+      photos.forEach((photo) => {
+        const image = new Image()
+        image.src = photo.fanImage
+        image.decode?.().catch(() => {})
+      })
+    }
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(decode, { timeout: 1500 })
+      return () => window.cancelIdleCallback(handle)
+    }
+
+    const timeout = window.setTimeout(decode, 200)
+    return () => window.clearTimeout(timeout)
   }, [])
 
   useLayoutEffect(() => {
@@ -154,12 +166,14 @@ export const PhotoFan = memo(function PhotoFan({ isOpen, soundEnabled }) {
             style={{ '--photo-order': (index * 7) % photos.length + 1 }}
             ref={(element) => { cardRefs.current[index] = element }}
             onClick={() => selectPhoto(photo, index)}
+            onPointerEnter={() => preloadImage(photo.image)}
+            onFocus={() => preloadImage(photo.image)}
             aria-label={`View ${photo.title}, ${photo.category}`}
             aria-haspopup="dialog"
             tabIndex={isOpen && !selection ? 0 : -1}
           >
             <img
-              src={photo.image}
+              src={photo.fanImage}
               alt={photo.alt}
               loading="eager"
               fetchPriority="low"

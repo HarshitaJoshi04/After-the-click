@@ -141,6 +141,11 @@ body { background: #030a12; overflow-x: clip; }
   opacity: 0.8;
   animation: light-drift-b 38s ease-in-out infinite alternate;
 }
+/* Only animate the portfolio's full-screen layers while the section is on screen. */
+.portfolio::before,
+.portfolio::after { animation-play-state: paused; }
+.portfolio.is-in-view::before,
+.portfolio.is-in-view::after { animation-play-state: running; }
 .site-nav {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -288,6 +293,21 @@ body { background: #030a12; overflow-x: clip; }
 @media (hover: none) {
   .caustics::after { display: none; }
 }
+
+/* Phones: keep the colour and static caustic texture but stop compositing the large
+   animated SVG webs while scrolling. */
+@media (max-width: 760px) {
+  .caustics::before { animation: none; }
+  .portfolio::before { display: none; }
+  .portfolio::after { animation: none; }
+}
+
+/* The intro is one viewport tall: once it scrolls away, freeze its water layers. */
+.intro-shell.is-offscreen::before,
+.intro-shell.is-offscreen::after,
+.intro-shell.is-offscreen .atmosphere::before,
+.intro-shell.is-offscreen .caustics::before,
+.intro-shell.is-offscreen .caustics::after { animation-play-state: paused; }
 
 /* ── Ripple covers the whole page (hero and portfolio), under nav and viewer ── */
 .pond-ripple { position: fixed; z-index: 30; }
